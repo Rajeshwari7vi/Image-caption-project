@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Image Caption Generator | Core Java & AI Vision</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🖼️</span>
+                <span class="logo-text">Hybrid Vision Caption Generator</span>
+            </div>
+            <div class="engine-badge-group">
+                <span class="badge" id="activeEngineBadge">Hybrid Engine: AI + Core Java</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- Header Banner -->
+        <section class="intro-section">
+            <h1>Intelligent Image Caption Generator</h1>
+            <p>Intelligent image analysis and caption synthesis powered by Computer Vision and AI, with an offline Core Java fallback engine.</p>
+        </section>
+
+        <!-- Notification Banner -->
+        <div id="alertBanner" class="alert-banner hidden" role="alert">
+            <span id="alertMessage"></span>
+        </div>
+
+        <div class="workspace-grid">
+            
+            <!-- Left Card: Image Upload & Preview -->
+            <section class="card upload-card">
+                <h2>1. Upload Photograph</h2>
+                
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/bmp" class="file-input">
+                    
+                    <div class="dropzone-prompt" id="dropzonePrompt">
+                        <div class="upload-icon">📷</div>
+                        <p class="primary-text"><strong>Click to browse</strong> or drag & drop a photo</p>
+                        <p class="secondary-text">Supported: JPG, PNG, GIF, BMP (Max 5MB)</p>
+                    </div>
+
+                    <div class="preview-wrapper hidden" id="previewWrapper">
+                        <img id="imagePreview" alt="Uploaded Preview" class="preview-img">
+                        <button type="button" id="removeImageBtn" class="remove-btn" title="Remove image">✕</button>
+                    </div>
+                </div>
+
+                <div id="fileDetails" class="file-details hidden">
+                    <span id="fileName">photo.jpg</span>
+                    <span id="fileSize">0 KB</span>
+                </div>
+            </section>
+
+            <!-- Right Card: Engine Mode & Settings -->
+            <section class="card form-card">
+                <h2>2. Captioning Engine Settings</h2>
+                
+                <form id="captionForm">
+                    <!-- Engine Selection Toggle -->
+                    <div class="form-group">
+                        <label>Select Processing Engine</label>
+                        <div class="mode-toggle-group">
+                            <label class="mode-radio-label active" id="modeAiLabel">
+                                <input type="radio" name="engineMode" value="ai" checked>
+                                <span class="mode-title">🤖 AI Vision Mode (Path 2)</span>
+                                <span class="mode-desc">Deep recognition: intelligent object detection, scene context, and environmental analysis.</span>
+                            </label>
+                            
+                            <label class="mode-radio-label" id="modeLocalLabel">
+                                <input type="radio" name="engineMode" value="local">
+                                <span class="mode-title">⚡ Core Java Local Mode (Path 1)</span>
+                                <span class="mode-desc">100% offline: pure Java pixel raster and color space heuristics.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- API Key Input for AI Mode -->
+                    <div class="form-group" id="apiKeyGroup">
+                        <div class="label-with-link">
+                            <label for="apiKeyInput">Google Gemini API Key</label>
+                            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="help-link">Get Free Key (No Credit Card) ↗</a>
+                        </div>
+                        <input type="password" id="apiKeyInput" placeholder="Paste your AI Studio API key (AIzaSy...)" autocomplete="off">
+                        <span class="field-hint">Your key is stored securely in your local browser only.</span>
+                    </div>
+
+                    <!-- Optional Hint for Local Mode -->
+                    <div class="form-group hidden" id="tagGroup">
+                        <label for="tagInput">Subject Hint / Focus Keyword <span class="optional-tag">(Optional)</span></label>
+                        <input type="text" id="tagInput" placeholder="e.g. Subject, Theme, or Setting" maxlength="60">
+                    </div>
+
+                    <!-- Submit & Clear Buttons -->
+                    <div class="button-group">
+                        <button type="submit" id="generateBtn" class="btn btn-primary">
+                            <span class="btn-icon">⚡</span>
+                            <span class="btn-text">Generate Accurate Caption</span>
+                        </button>
+                        <button type="button" id="clearBtn" class="btn btn-secondary">
+                            <span class="btn-icon">↺</span>
+                            <span class="btn-text">Clear</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Output Card: Results -->
+        <section class="card result-card hidden" id="resultCard">
+            <div class="result-header">
+                <div>
+                    <h2>Generated Caption</h2>
+                    <span class="engine-tag" id="engineUsedBadge">Engine: -</span>
+                </div>
+                <button type="button" id="copyBtn" class="btn-outline">
+                    <span id="copyIcon">📋</span>
+                    <span id="copyText">Copy Caption</span>
+                </button>
+            </div>
+
+            <!-- Full Caption -->
+            <div class="caption-display-box">
+                <blockquote id="captionOutput" class="caption-text">
+                    <!-- Dynamic caption -->
+                </blockquote>
+            </div>
+
+            <!-- Web Accessibility Alt-Text -->
+            <div class="alt-text-box">
+                <div class="alt-label-row">
+                    <span class="alt-badge">Alt-Text for Web Accessibility &amp; SEO</span>
+                    <button type="button" id="copyAltBtn" class="btn-link">Copy Alt-Text</button>
+                </div>
+                <p id="altTextOutput" class="alt-text-content"></p>
+            </div>
+
+            <!-- Detected Items & Extracted Palette -->
+            <div class="analysis-breakdown-grid">
+                <div class="breakdown-col">
+                    <h3>Identified Entities &amp; Objects</h3>
+                    <div class="detected-tags-container" id="detectedTagsContainer">
+                        <span class="detected-tag">Detected Entity</span>
+                    </div>
+                </div>
+
+                <div class="breakdown-col">
+                    <h3>Core Java Extracted Palette</h3>
+                    <div class="palette-container" id="paletteContainer">
+                        <!-- Swatches -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Background Setting</span>
+                    <span class="metric-value" id="valBackground">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Lighting Condition</span>
+                    <span class="metric-value" id="valLighting">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Composition Style</span>
+                    <span class="metric-value" id="valComposition">-</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Dimensions &amp; Format</span>
+                    <span class="metric-value" id="valDimensions">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Searchable Image Catalog & Archive (DAM) -->
+        <section class="card catalog-section" id="catalogSection">
+            <div class="catalog-header">
+                <div class="catalog-title-group">
+                    <h2>3. Searchable Image Catalog &amp; Archive</h2>
+                    <p class="catalog-subtext">All captioned images are indexed here for instant keyword search and retrieval.</p>
+                </div>
+                <div class="catalog-actions">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="catalogSearchInput" placeholder="Search by keyword (e.g. laptop, keyboard, desk, flower)...">
+                    </div>
+                    <button type="button" id="clearCatalogBtn" class="btn-danger-outline" title="Clear all stored items">Clear Catalog</button>
+                </div>
+            </div>
+
+            <!-- Empty State Display -->
+            <div id="catalogEmptyState" class="catalog-empty">
+                <div class="empty-icon">📂</div>
+                <p class="empty-title">Your image catalog is empty</p>
+                <p class="empty-desc">Upload and analyze an image above to automatically store and index it here!</p>
+            </div>
+
+            <!-- Grid of Stored Captioned Cards -->
+            <div id="catalogGrid" class="catalog-grid hidden">
+                <!-- Dynamically rendered by script.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>Built with <strong>Core Java 21</strong> (HttpServer, HttpClient &amp; ImageIO) &bull; Hybrid Architecture with Cloud AI Vision &amp; Local Offline Heuristics.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

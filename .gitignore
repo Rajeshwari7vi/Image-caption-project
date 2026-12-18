@@ -1,0 +1,15 @@
+# Compiled Java bytecode
+bin/
+*.class
+
+# Environment / secret files
+.env
+*.env
+*.key
+*.pem
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
